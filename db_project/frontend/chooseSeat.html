@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Seat Selection - BuyTicket</title>
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            :root {
+                --primary-brown: #5D4037;
+                --light-brown: #8D6E63;
+                --orange: #FF6F00;
+                --light-orange: #FF8F00;
+                --yellow: #FFC107;
+                --light-yellow: #FFD54F;
+                --white: #FFFFFF;
+                --cream: #FFF8E1;
+                --text-dark: #3E2723;
+                --green: #4CAF50;
+                --red: #F44336;
+            }
+
+            body {
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                background: linear-gradient(135deg, var(--cream) 0%, var(--light-yellow) 100%);
+                min-height: 100vh;
+                color: var(--text-dark);
+            }
+
+            /*header*/
+            header {
+                background:linear-gradient(135deg, var(--primary-brown) 0%, var(--light-brown) 100%);
+                box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            }
+
+            nav {
+                max-width: 1200px;
+                margin: 0 auto;
+                padding: 1rem 2rem;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .logo {
+                font-size: 1.8rem;
+                font-weight: bold;
+                color: var(--white);
+                text-decoration: none;
+            }
+
+            .user-info {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+                color: var(--white);
+            }
+
+            .credit-badge {
+                background: var(--orange);
+                padding: 0.5rem 1rem;
+                border-radius: 20px;
+                font-weight: 600;
+            }
+
+            /*container*/
+            .container {
+                max-width: 1200px;
+                margin: 2rem auto;
+                padding: 0 2rem;
+                display: grid;
+                grid-template-columns: 2fr 1fr;
+                gap: 2rem;
+            }
+
+            /*service info*/
+            .service-info {
+                background: var(--white);
+                padding: 1.5rem;
+                border-radius: 15px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+                margin-bottom: 1.5rem;
+            }
+
+            .service-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 1rem;
+                padding-bottom: 1rem;
+                border-bottom: 2px solid var(--cream);
+            }
+
+            .service-time {
+                display: flex;
+                gap: 1rem;
+                align-items: center;
+            }
+
+            .departure-time, .arrival-time {
+                font-size: 1.2rem;
+                font-weight: bold;
+                color: var(--primary-brown);
+                padding: 0.5rem 1rem;
+                background: var(--cream);
+                border-radius: 8px;
+            }
+
+            .service-details-small {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 2rem;
+            }
+
+            .route {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+            }
+
+            .route-time {
+                font-size: 1.4rem;
+                font-weight: bold;
+                color: var(--primary-brown);
+                margin-bottom: 0.2rem;
+            }
+
+            .route-arrow {
+                color: var(--orange);
+                font-size: 1.5rem;
+            }
+
+            /*seat selection */
+            .seat-selection {
+                background: var(--white);
+                padding: 2rem;
+                border-radius: 15px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            }
+
+            .seat-selection h3 {
+                color: var(--primary-brown);
+                margin-bottom: 1.5rem;
+                text-align: center;
+            }
+
+            .bus-layout {
+                background: var(--cream);
+                padding: 2rem;
+                border-radius: 15px;
+                margin-bottom: 2rem;
+            }
+
+            .driver-section {
+                text-align: right;
+                margin-bottom: 2rem;
+                padding-bottom: 1rem;
+                border-bottom: 2px dashed var(--light-brown);
+            }
+
+            .driver-icon {
+                display: inline-block;
+                font-size: 2rem;
+                background: var(--primary-brown);
+                color: var(--white);
+                padding: 0.5rem 1rem;
+                border-radius: 10px;
+            }
+
+            .seats-grid {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 1rem;
+                max-width: 300px;
+                margin: 0 auto;
+            }
+
+            .seat {
+                aspect-ratio: 1;
+                border: 2px solid var(--light-brown);
+                border-radius: 10px;
+                cursor: pointer;
+                transition: all 0.3s;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-weight: 600;
+                background: var(--white);
+                position: relative;
+            }
+
+            .seat:hover:not(.occupied):not(.selected) {
+                transform: scale(1.05);
+                border-color: var(--orange);
+            }
+
+            .seat.occupied {
+                background: var(--red);
+                color: var(--white);
+                cursor: not-allowed;
+                opacity: 0.6;
+            }
+
+            .seat.selected {
+                background: var(--green);
+                color: var(--white);
+                border-color: var(--green);
+                transform: scale(1.05);
+            }
+
+            .seat.aisle {
+                background: transparent;
+                border: none;
+                cursor: default;
+            }
+
+            /*legend*/
+            .seat-legend {
+                display: flex;
+                justify-content: center;
+                gap: 2rem;
+                margin-top: 2rem;
+                flex-wrap: wrap;
+            }
+
+            .legend-item {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+
+            .legend-box {
+                width: 30px;
+                height: 30px;
+                border-radius: 5px;
+                border: 2px solid var(--light-brown);
+            }
+
+            .legend-box.available {
+                background: var(--white);
+            }
+
+            .legend-box.occupied {
+                background: var(--red);
+                border-color: var(--red);
+            }
+
+            .legend-box.selected {
+                background: var(--green);
+                border-color: var(--green);
+            }
+
+            /*summary panel*/
+            .summary-panel {
+                background: var(--white);
+                padding: 2rem;
+                border-radius: 15px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+                height: fit-content;
+                position: sticky;
+                top: 2rem;
+            }
+
+            .summary-panel h3 {
+                color: var(--primary-brown);
+                margin-bottom: 1.5rem;
+            }
+
+            .selected-seats {
+                margin-bottom: 1.5rem;
+                padding-bottom: 1.5rem;
+                border-bottom: 2px solid var(--cream);
+            }
+
+            .selected-seat-item {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 0.5rem;
+                margin-bottom: 0.5rem;
+                background: var(--cream);
+                border-radius: 8px;
+            }
+
+            .remove-seat {
+                background: var(--red);
+                color: var(--white);
+                border: none;
+                width: 25px;
+                height: 25px;
+                border-radius: 50%;
+                cursor: pointer;
+                font-size: 1rem;
+            }
+
+            .price-breakdown {
+                margin-bottom: 1.5rem;
+            }
+
+            .price-row {
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 0.8rem;
+                color: var(--light-brown);
+            }
+
+            .price-row.total {
+                font-size: 1.3rem;
+                font-weight: bold;
+                color: var(--primary-brown);
+                padding-top: 1rem;
+                border-top: 2px solid var(--cream);
+            }
+
+            .coupon-section {
+                margin-bottom: 1.5rem;
+            }
+
+            .coupon-input-group {
+                display: flex;
+                gap: 0.5rem;
+            }
+
+            .coupon-input-group input {
+                flex: 1;
+                padding: 0.7rem;
+                border: 2px solid var(--cream);
+                border-radius: 8px;
+                font-size: 1rem;
+                transition: border-color 0.3s;
+            }
+
+            .coupon-input-group input:focus {
+                outline: none;
+                border-color: var(--orange);
+            }
+
+            .coupon-input-group input:disabled {
+                background: var(--cream);
+                color: var(--light-brown);
+                cursor: not-allowed;
+            }
+
+            .btn-apply-coupon:disabled {
+                background: var(--light-brown);
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+
+            .btn-apply-coupon {
+                background: var(--light-brown);
+                color: var(--white);
+                border: none;
+                padding: 0.7rem 1rem;
+                border-radius: 8px;
+                cursor: pointer;
+                font-weight: 600;
+            }
+
+            .btn-apply-coupon:hover {
+                background: var(--primary-brown);
+            }
+
+            .discount-applied {
+                padding: 0.5rem 1rem;
+                border-radius: 5px;
+                margin-top: 0.5rem;
+                font-size: 0.9rem;
+                font-weight: 600;
+                display: flex;
+                align-items: center;
+                gap: 0.3rem;
+            }
+
+            .discount-applied.success {
+                background: var(--green);
+                color: var(--white);
+            }
+
+            .discount-applied.error {
+                background: var(--red);
+                color: var(--white);
+            }
+
+
+            .btn-purchase {
+                width: 100%;
+                padding: 1rem;
+                background: linear-gradient(135deg, var(--orange) 0%, var(--light-orange) 100% );
+                color: var(--white);
+                border: none;
+                border-radius: 10px;
+                font-size: 1.1rem;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.3s;
+            }
+
+            .btn-purchase:hover:not(:disabled) {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+
+            .info-message {
+                background: var(--cream);
+                padding: 1rem;
+                border-radius: 8px;
+                margin-bottom: 1rem;
+                font-size: 0.9rem;
+                color: var(--light-brown);
+            }
+
+            @media (max-width: 968px) {
+                .container {
+                    grid-template-columns: 1fr;
+                }
+
+                .summary-panel {
+                    position: static;
+                }
+            }
+        </style>
+
+    </head>
+    <body>
+        <header>
+            <nav>
+                <a href="index.html" class="logo">🚌 BuyTicket</a>
+                <div class="user-info">
+                    <span id="user-name">Guest</span>
+                    <div class="credit-badge" id="user-credit">💳 0 TL</div>
+                </div>
+            </nav>
+        </header>
+
+        <div class="container">
+            <div>
+                <div class="service-info">
+                    <div class="service-header">
+                        <h3 id="service-firm">Metro Tourism</h3>
+                        <div class="service-time">
+                            <div class="departure-time" id="service-departure">09:00</div>
+                            <div class="arrival-time" id="service-arrival">14:30</div>
+                        </div>
+                    </div>
+                    <div class="service-details-small">
+                        <div class="route">
+                            <div>
+                                <div id="route-from">Istanbul</div>
+                            </div>
+                            <div class="route-arrow">→</div>
+                            <div>
+                                <div id="route-to">Ankara</div>
+                            </div>
+                        </div>
+                        <div>
+                            <div id="service-price" style="font-weight: bold; color: var(--orange);">350 TL</div>
+                            <div id="service-date" style="font-size: 0.9rem; color: var(--light-brown);">15 October 2025</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="seat-selection">
+                    <h3>Seat Selection</h3>
+
+                    <div class="driver-section">
+                        <div class="driver-icon">🚗</div>
+                    </div>
+
+                    <div class="seats-grid" id="seats-grid">
+                        <!--Row 1-->
+                        <div class="seat" data-seat="1">1</div>
+                        <div class="seat" data-seat="2">2</div>
+                        <div class="seat aisle"></div>
+                        <div class="seat" data-seat="3">3</div>
+
+                        <!-- Row 2 -->
+                        <div class="seat" data-seat="4">4</div>
+                        <div class="seat" data-seat="5">5</div>
+                        <div class="seat aisle"></div>
+                        <div class="seat" data-seat="6">6</div>
+
+                        <!-- Row 3 -->
+                        <div class="seat" data-seat="7">7</div>
+                        <div class="seat" data-seat="8">8</div>
+                        <div class="seat aisle"></div>
+                        <div class="seat" data-seat="9">9</div>
+
+                        <!-- Row 4 -->
+                        <div class="seat" data-seat="10">10</div>
+                        <div class="seat" data-seat="11">11</div>
+                        <div class="seat aisle"></div>
+                        <div class="seat" data-seat="12">12</div>
+
+                        <!-- Row 5 -->
+                        <div class="seat" data-seat="13">13</div>
+                        <div class="seat" data-seat="14">14</div>
+                        <div class="seat aisle"></div>
+                        <div class="seat" data-seat="15">15</div>
+
+                        <!-- Row 6 -->
+                        <div class="seat" data-seat="16">16</div>
+                        <div class="seat" data-seat="17">17</div>
+                        <div class="seat aisle"></div>
+                        <div class="seat" data-seat="18">18</div>
+
+                        <!-- Row 7 -->
+                        <div class="seat" data-seat="19">19</div>
+                        <div class="seat" data-seat="20">20</div>
+                        <div class="seat aisle"></div>
+                        <div class="seat" data-seat="21">21</div>
+
+                        <!-- Row 8 -->
+                        <div class="seat" data-seat="22">22</div>
+                        <div class="seat" data-seat="23">23</div>
+                        <div class="seat aisle"></div>
+                        <div class="seat" data-seat="24">24</div>
+                    </div>
+                </div>
+
+                <div class="seat-legend">
+                    <div class="legend-item">
+                        <div class="legend-box available"></div>
+                        <span>Empty</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-box occupied"></div>
+                        <span>Full</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-box selected"></div>
+                        <span>Selected</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="summary-panel">
+        <h3>Summary</h3>
+
+        <div class="info-message">
+            You can select up to 5 seats.
+        </div>
+
+        <div class="selected-seats">
+            <h4 style="margin-bottom: 1rem; color: var(--light-brown);">Selected Seats</h4>
+            <div id="selected-seats-list">
+                <p style="color: var(--light-brown); font-size: 0.9rem;">No seats selected yet</p>
+            </div>
+        </div>
+
+        <div class="price-breakdown">
+            <div class="price-now">
+                <span>Ticket Price:</span>
+                <span id="base-price">350 TL</span>
+            </div>
+            <div class="price-row">
+                <span>Number of seats:</span>
+                <span id="seat-count">0</span>
+            </div>
+            <div class="price-row">
+                <span>Subtotal:</span>
+                <span id="subtotal">0 TL</span>
+            </div>
+            <div class="price-row" id="discount-row" style="display: none; color: var(--green);">
+                <span>Discount:</span>
+                <span id="discount-amount">0 TL</span>
+            </div>
+            <div class="price-row total">
+                <span>Total:</span>
+                <span id="total-price">0 TL</span>
+            </div>
+        </div>
+
+        <div class="coupon-section">
+            <label style="display: block; margin-bottom: 0.5rem; color: var(--primary-brown); font-weight: 600;">Discount Coupon:</label>
+            <div class="coupon-input-group">
+                <input type="text" id="coupon-input" placeholder="Enter your coupon code">
+                <button type="button" class="btn-apply-coupon">Apply</button>
+            </div>
+            <div class="discount-applied" id="discount-message" style="display: none;">
+                Coupon applied successfully!
+            </div>
+        </div>
+
+        <button class="btn-purchase" id="purchase-btn" disabled>Make payment</button>
+
+        <div class="info-message" style="margin-top: 1rem;" id="credit-info">
+            Your current credit: 0 TL
+        </div>
+    </div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+    const bookingState = {
+        seatPrice: 0,
+        maxSeats: 5,
+        userCredit: 0,
+        selectedSeats: [],
+        discountRate: 0,
+        appliedCoupon: null,
+        coupons: {
+            'DISCOUNT10': 10,
+            'DISCOUNT20': 20,
+            'SUMMER25': 15
+        }
+    };
+
+    let currentUser = null;
+    let selectedService = null;
+
+    document.addEventListener('DOMContentLoaded', init);
+
+    async function init() {
+        currentUser = BuyTicketApi.getCurrentUser();
+        if (!currentUser) {
+            alert('Please log in first.');
+            window.location.href = 'login.html';
+            return;
+        }
+
+        selectedService = BuyTicketApi.getSelectedService();
+        if (!selectedService) {
+            alert('Please select a service first.');
+            window.location.href = 'services.html';
+            return;
+        }
+
+        bookingState.userCredit = currentUser.credit || 0;
+        updateUserInfo();
+        updateServiceInfo();
+        attachSeatEvents();
+        attachCouponEvents();
+        document.getElementById('purchase-btn').addEventListener('click', handlePurchase);
+
+        await loadSeatMap();
+        updateSummary();
+    }
+
+    function updateUserInfo() {
+        document.getElementById('user-name').textContent = `${currentUser.name} ${currentUser.surname}`;
+        document.getElementById('user-credit').textContent = `💳 ${BuyTicketApi.formatTL(currentUser.credit || 0)}`;
+        document.getElementById('credit-info').textContent = `Your current credit: ${BuyTicketApi.formatTL(currentUser.credit || 0)}`;
+    }
+
+    function updateServiceInfo() {
+        document.getElementById('service-firm').textContent = selectedService.firmName;
+        document.getElementById('service-departure').textContent = selectedService.departureTime;
+        document.getElementById('service-arrival').textContent = selectedService.arrivalTime;
+        const fromCity = selectedService.fromCityDisplay || selectedService.fromCity;
+        const toCity = selectedService.toCityDisplay || selectedService.toCity;
+        document.getElementById('route-from').textContent = fromCity;
+        document.getElementById('route-to').textContent = toCity;
+        document.getElementById('service-price').textContent = BuyTicketApi.formatTL(selectedService.price);
+        const dateString = selectedService.date || selectedService.travelDate;
+        document.getElementById('service-date').textContent = new Date(dateString).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+    }
+
+    async function loadSeatMap() {
+        try {
+            const seatResponse = await BuyTicketApi.request(`/services/${selectedService.id}/seats`);
+            bookingState.seatPrice = seatResponse.seatPrice;
+            document.getElementById('base-price').textContent = BuyTicketApi.formatTL(seatResponse.seatPrice);
+            markTakenSeats(seatResponse.takenSeats || []);
+        } catch (error) {
+            alert('Could not load seat information: ' + error.message);
+        }
+    }
+
+    function markTakenSeats(takenSeats) {
+        const seats = document.querySelectorAll('.seat:not(.aisle)');
+        seats.forEach(seat => {
+            seat.classList.remove('occupied', 'selected');
+            const seatNumber = Number(seat.dataset.seat);
+            if (takenSeats.includes(seatNumber)) {
+                seat.classList.add('occupied');
+            }
+        });
+        bookingState.selectedSeats = [];
+        bookingState.discountRate = 0;
+        bookingState.appliedCoupon = null;
+        resetCouponInputs();
+    }
+
+    function attachSeatEvents() {
+        document.querySelectorAll('.seat:not(.aisle)').forEach(seat => {
+            seat.addEventListener('click', () => handleSeatClick(seat));
+        });
+    }
+
+    function handleSeatClick(seatElement) {
+        if (seatElement.classList.contains('occupied')) {
+            return;
+        }
+
+        const seatNum = Number(seatElement.dataset.seat);
+        if (seatElement.classList.contains('selected')) {
+            seatElement.classList.remove('selected');
+            bookingState.selectedSeats = bookingState.selectedSeats.filter(num => num !== seatNum);
+        } else {
+            if (bookingState.selectedSeats.length >= bookingState.maxSeats) {
+                alert(`You can select up to ${bookingState.maxSeats} seats.`);
+                return;
+            }
+            seatElement.classList.add('selected');
+            bookingState.selectedSeats.push(seatNum);
+        }
+
+        updateSummary();
+    }
+
+    function updateSummary() {
+        updateSeatsList();
+        updatePricing();
+        toggleCouponInputs();
+    }
+
+    function updateSeatsList() {
+        const seatsList = document.getElementById('selected-seats-list');
+        if (!bookingState.selectedSeats.length) {
+            seatsList.innerHTML = '<p style="color: var(--light-brown); font-size: 0.9rem;">No seats selected yet</p>';
+        } else {
+            seatsList.innerHTML = bookingState.selectedSeats
+                .map(seat => `
+                    <div class="selected-seat-item">
+                        <span>Seat ${seat}</span>
+                        <span>${BuyTicketApi.formatTL(bookingState.seatPrice)}</span>
+                    </div>`)
+                .join('');
+        }
+        document.getElementById('seat-count').textContent = bookingState.selectedSeats.length;
+        document.getElementById('purchase-btn').disabled = bookingState.selectedSeats.length === 0;
+    }
+
+    function updatePricing() {
+        const subtotalAmount = bookingState.selectedSeats.length * bookingState.seatPrice;
+        const discountAmount = subtotalAmount * (bookingState.discountRate / 100);
+        const total = subtotalAmount - discountAmount;
+
+        document.getElementById('subtotal').textContent = BuyTicketApi.formatTL(subtotalAmount);
+        document.getElementById('total-price').textContent = BuyTicketApi.formatTL(total);
+        const discountRow = document.getElementById('discount-row');
+        if (bookingState.discountRate > 0) {
+            discountRow.style.display = 'flex';
+            document.getElementById('discount-amount').textContent = `-${BuyTicketApi.formatTL(discountAmount)}`;
+        } else {
+            discountRow.style.display = 'none';
+        }
+    }
+
+    function attachCouponEvents() {
+        const couponButton = document.querySelector('.btn-apply-coupon');
+        const couponInput = document.getElementById('coupon-input');
+
+        couponButton.addEventListener('click', (event) => {
+            event.preventDefault();
+            applyCoupon();
+        });
+        couponInput.addEventListener('keypress', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                applyCoupon();
+            }
+        });
+    }
+
+    function toggleCouponInputs() {
+        const couponInput = document.getElementById('coupon-input');
+        const couponButton = document.querySelector('.btn-apply-coupon');
+        const canUseCoupon = bookingState.selectedSeats.length > 0 && !bookingState.appliedCoupon;
+        couponInput.disabled = !canUseCoupon;
+        couponButton.disabled = !canUseCoupon;
+        if (!bookingState.selectedSeats.length) {
+            couponInput.value = '';
+        }
+    }
+
+    function resetCouponInputs() {
+        const couponInput = document.getElementById('coupon-input');
+        const couponButton = document.querySelector('.btn-apply-coupon');
+        couponInput.value = '';
+        couponInput.disabled = false;
+        couponButton.disabled = false;
+        const messageElement = document.getElementById('discount-message');
+        messageElement.style.display = 'none';
+        messageElement.className = 'discount-applied';
+    }
+
+    function applyCoupon() {
+        if (!bookingState.selectedSeats.length) {
+            return;
+        }
+
+        const couponInput = document.getElementById('coupon-input');
+        const couponCode = couponInput.value.trim().toUpperCase();
+        const messageElement = document.getElementById('discount-message');
+
+        if (!couponCode) {
+            showCouponMessage('Please enter a coupon code.', 'error');
+            return;
+        }
+
+        if (!bookingState.coupons[couponCode]) {
+            showCouponMessage('Invalid coupon code.', 'error');
+            return;
+        }
+
+        bookingState.discountRate = bookingState.coupons[couponCode];
+        bookingState.appliedCoupon = couponCode;
+        couponInput.disabled = true;
+        document.querySelector('.btn-apply-coupon').disabled = true;
+        showCouponMessage(`Coupon "${couponCode}" applied.`, 'success');
+        updatePricing();
+    }
+
+    function showCouponMessage(message, type) {
+        const messageElement = document.getElementById('discount-message');
+        messageElement.textContent = message;
+        messageElement.className = `discount-applied ${type}`;
+        messageElement.style.display = 'flex';
+        if (type === 'error') {
+            setTimeout(() => {
+                messageElement.style.display = 'none';
+            }, 3000);
+        }
+    }
+
+    async function handlePurchase() {
+        if (!bookingState.selectedSeats.length) {
+            return;
+        }
+        const subtotal = bookingState.selectedSeats.length * bookingState.seatPrice;
+        const total = subtotal * (1 - bookingState.discountRate / 100);
+        if (total > bookingState.userCredit) {
+            alert('Insufficient balance. Please top up your credit.');
+            return;
+        }
+
+        const payload = {
+            userId: currentUser.userId,
+            serviceId: selectedService.id,
+            seats: bookingState.selectedSeats,
+            couponCode: bookingState.appliedCoupon
+        };
+
+        try {
+            const result = await BuyTicketApi.request('/bookings', {
+                method: 'POST',
+                body: payload
+            });
+            alert('Your ticket has been successfully purchased!');
+            currentUser.credit = result.remainingCredit;
+            BuyTicketApi.saveCurrentUser(currentUser);
+            BuyTicketApi.clearSelectedService();
+            window.location.href = 'MyTickets.html';
+        } catch (error) {
+            alert('Purchase failed: ' + error.message);
+        }
+    }
+</script>
+</body>
+</html>
